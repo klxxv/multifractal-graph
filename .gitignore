@@ -1,0 +1,17 @@
+# Lake build artifacts
+.lake/
+
+# Test files
+test.lean
+
+# VSCode settings
+.vscode/
+
+# Python artifacts
+.venv/
+*.pyc
+__pycache__/
+
+# OS-specific
+.DS_Store
+Thumbs.db

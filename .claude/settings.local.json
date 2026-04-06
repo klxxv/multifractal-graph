@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "WebFetch(domain:www.researchgate.net)",
+      "WebFetch(domain:arxiv.org)",
+      "WebFetch(domain:drops.dagstuhl.de)",
+      "Bash(uv run:*)",
+      "Bash(lake build:*)",
+      "Bash(sed -n '58,70p' c:/Users/admin/Desktop/multifractual/Multifractal/MergeTree/JqFormula.lean)",
+      "Bash(sed -n '107,125p' c:/Users/admin/Desktop/multifractual/Multifractal/MergeTree/JqFormula.lean)",
+      "Bash(sed -n '108,115p' c:/Users/admin/Desktop/multifractual/Multifractal/MergeTree/Homology.lean)",
+      "Bash(grep -v \"^$\")"
+    ]
+  }
+}

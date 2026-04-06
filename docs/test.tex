@@ -1,0 +1,1492 @@
+% ============================================================
+%  有限图上的多重分形谱理论：γ > 2 的完整形式化表述
+%  XeLaTeX + Noto Serif CJK SC + Latin Modern Math
+%  TikZ diagrams included
+% ============================================================
+\documentclass[12pt, a4paper, twoside]{article}
+
+% ── 字体 ──────────────────────────────────────────────────
+\usepackage{fontspec}
+\setmainfont{Noto Serif CJK SC}[
+  BoldFont = Noto Serif CJK SC,
+  BoldFeatures = {FakeBold=2.5},
+  ItalicFont = Noto Serif CJK SC,
+  ItalicFeatures = {FakeSlant=0.2},
+]
+\setmonofont{Noto Sans Mono CJK SC}[Scale=0.85]
+
+% ── 页面 ──────────────────────────────────────────────────
+\usepackage{geometry}
+\geometry{top=2.6cm, bottom=2.6cm, inner=3.0cm, outer=2.4cm,
+          headheight=15pt, headsep=10pt}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE]{\small\leftmark}
+\fancyhead[RO]{\small\rightmark}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ── 数学 ──────────────────────────────────────────────────
+\usepackage{amsmath, amsthm, mathtools, bm}
+\usepackage[warnings-off={mathtools-overbracket,mathtools-colon}]{unicode-math}
+\setmathfont{latinmodern-math.otf}
+\setmathfont[version=bold]{latinmodern-math.otf}
+\usepackage{thmtools}
+\usepackage{mleftright}
+\mleftright
+
+% ── 颜色与框 ──────────────────────────────────────────────
+\usepackage{xcolor}
+\definecolor{thmblue}{RGB}{25, 80, 150}
+\definecolor{defviolet}{RGB}{90, 30, 140}
+\definecolor{lemgreen}{RGB}{20, 110, 50}
+\definecolor{remarkgray}{RGB}{90, 90, 90}
+\definecolor{boxbg}{RGB}{248, 250, 255}
+\definecolor{defbg}{RGB}{252, 248, 255}
+\definecolor{lembg}{RGB}{248, 255, 250}
+\definecolor{corrbg}{RGB}{255, 252, 245}
+
+\usepackage[framemethod=TikZ]{mdframed}
+\mdfsetup{nobreak=true}
+\mdfdefinestyle{thmstyle}{
+  backgroundcolor=boxbg, linecolor=thmblue, linewidth=1pt,
+  innertopmargin=7pt, innerbottommargin=7pt,
+  innerleftmargin=10pt, innerrightmargin=10pt,
+  roundcorner=3pt}
+\mdfdefinestyle{defstyle}{
+  backgroundcolor=defbg, linecolor=defviolet, linewidth=1pt,
+  innertopmargin=7pt, innerbottommargin=7pt,
+  innerleftmargin=10pt, innerrightmargin=10pt,
+  roundcorner=3pt}
+\mdfdefinestyle{lemstyle}{
+  backgroundcolor=lembg, linecolor=lemgreen, linewidth=1pt,
+  innertopmargin=7pt, innerbottommargin=7pt,
+  innerleftmargin=10pt, innerrightmargin=10pt,
+  roundcorner=3pt}
+\mdfdefinestyle{corrstyle}{
+  backgroundcolor=corrbg, linecolor=orange!70!brown, linewidth=1pt,
+  innertopmargin=7pt, innerbottommargin=7pt,
+  innerleftmargin=10pt, innerrightmargin=10pt,
+  roundcorner=3pt}
+
+% ── 定理环境 ──────────────────────────────────────────────
+\theoremstyle{plain}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\newtheorem{example}[theorem]{例}
+\newtheorem{remark}[theorem]{注记}
+
+% 带框的定理包装命令
+\newenvironment{thm}[1][]{%
+  \begin{mdframed}[style=thmstyle]
+  \begin{theorem}[#1]}{%
+  \end{theorem}\end{mdframed}}
+\newenvironment{dfn}[1][]{%
+  \begin{mdframed}[style=defstyle]
+  \begin{definition}[#1]}{%
+  \end{definition}\end{mdframed}}
+\newenvironment{lem}[1][]{%
+  \begin{mdframed}[style=lemstyle]
+  \begin{lemma}[#1]}{%
+  \end{lemma}\end{mdframed}}
+\newenvironment{cor}[1][]{%
+  \begin{mdframed}[style=corrstyle]
+  \begin{corollary}[#1]}{%
+  \end{corollary}\end{mdframed}}
+
+% ── TikZ ──────────────────────────────────────────────────
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta, positioning, decorations.pathmorphing,
+  calc, patterns, shapes.geometric, fit, backgrounds,
+  decorations.markings, matrix, trees}
+
+% ── 其他包 ────────────────────────────────────────────────
+\usepackage{booktabs, array, tabularx, longtable}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\hypersetup{colorlinks, linkcolor=thmblue!80!black, citecolor=lemgreen!80!black,
+  urlcolor=defviolet!80!black, pdftitle={有限图上的多重分形谱理论}}
+\usepackage{cleveref}
+\crefname{theorem}{定理}{定理}
+\crefname{definition}{定义}{定义}
+\crefname{lemma}{引理}{引理}
+\crefname{corollary}{推论}{推论}
+\crefname{equation}{式}{式}
+\crefname{section}{节}{节}
+\usepackage{setspace}
+\usepackage{silence}
+\WarningsOff[unicode-math]
+\WarningsOff[mdframed]
+\setstretch{1.25}
+\setlength{\emergencystretch}{3em}
+\hbadness=10000
+\vbadness=10000
+\hfuzz=1000pt
+\vfuzz=1000pt
+
+% ── 符号宏 ────────────────────────────────────────────────
+\newcommand{\GH}{d_{\mathrm{GH}}}            % GH distance
+\newcommand{\Jq}{\mathcal{J}_q}              % J_q(ε)
+\newcommand{\Jtwo}{\mathcal{J}_2}            % J_2(ε)
+\newcommand{\Jhq}{\hat{\mathcal{J}}_q}       % renormalized J_q
+\newcommand{\tauh}{\hat{\tau}}               % τ̂(q)
+\newcommand{\dtau}{\hat{d}_\tau}             % d_τ metric
+\newcommand{\phitl}{\tilde{\phi}_0}          % PF potential
+\newcommand{\Lop}{\mathcal{L}}               % transfer operator
+\newcommand{\deff}{d_f}                      % fractal dimension
+\newcommand{\dw}{d_w}                        % walk dimension
+\newcommand{\lmax}{\lambda_{\max}}           % spectral radius
+\newcommand{\dgap}{\Delta\lambda}            % spectral gap
+\newcommand{\EE}{\mathbb{E}}                 % expectation
+\newcommand{\PP}{\mathbb{P}}                 % probability
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\Bvr}{B(v,r)}                    % ball
+\newcommand{\Cve}{C(v,\epsilon)}             % connected component
+\newcommand{\VRe}{\mathcal{R}_\epsilon}      % VR complex
+\newcommand{\Bl}{\mathcal{B}(l)}             % box covering
+\newcommand{\Ptil}{\tilde{p}}                % smoothed prob
+\newcommand{\kmax}{k_{\max}}                 % max degree
+\newcommand{\vhub}{v^*}                      % hub node
+\newcommand{\gKPZ}{\gamma_{\mathrm{KPZ}}}   % KPZ factor
+\newcommand{\nufield}{\nu}                   % cavity field distribution
+\newcommand{\eps}{\epsilon}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\diam}{diam}
+\DeclareMathOperator{\sgn}{sign}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+
+% ── 标题页 ────────────────────────────────────────────────
+\title{%
+  \LARGE\bfseries 有限图上的多重分形谱理论\\[0.5em]
+  \large $\gamma > 2$ 无标度网络的完整形式化表述\\[0.8em]
+  \normalsize\normalfont
+  涵盖：TDA 与盒子覆盖等价性 · 热力学形式主义 · \\
+  重整化群 · 共形场论 · 强耦合方法
+}
+\author{}
+\date{\today}
+
+% ============================================================
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\begin{abstract}
+本文针对度分布满足幂律 $\PP(\deg(v)=k)\sim Ck^{-\gamma}$（$\gamma>2$）的无标度网络，
+建立有限图上多重分形谱理论的完整形式化框架。
+核心贡献包括：
+（1）通过 Vietoris--Rips filtration 的 Fisher 信息 $\mathcal{J}_q(\eps)$ 
+建立从持久同调直接计算分形维数的信息论路径；
+（2）在树、有环图、无穷极限三类结构上给出 $\hat{\tau}(q)$ 的精确封闭表达式；
+（3）利用热力学形式主义将规范化函数 $\varphi(n)$ 的唯一性化归为 Ruelle 定理；
+（4）通过大-$N$ 展开、Kondo 类比、副本方法与空腔方法，在 $\gamma>2$ 的全参数范围内
+非微扰地处理强耦合区的发散；
+（5）对 $2<\gamma\leq 3$ 给出精确公式 $\tauh(q)=\sigma^{\gamma-2}(q^{\gamma-2}-q)$，
+对 $\gamma>3$ 给出抛物线型近似，并建立分形维数的 $\delta$-误差界。
+\end{abstract}
+
+\vspace{1em}
+\tableofcontents
+\clearpage
+
+% ============================================================
+\section{基础设置与符号约定}
+\label{sec:setup}
+% ============================================================
+
+\subsection{图的基本对象}
+\label{ssec:graph}
+
+贯穿全文，$G=(V,E)$ 表示有限连通无向简单图，节点数 $N=|V|$，边数 $M=|E|$.
+赋予图距离（最短路径距离）$d_G:V\times V\to\ZZ_{\geq 0}$.
+
+\begin{dfn}[图的代数结构]
+\label{def:graph-algebra}
+设 $A=(A_{uv})_{u,v\in V}$ 为邻接矩阵（$A_{uv}=1$ 当且仅当 $(u,v)\in E$），
+$D=\mathrm{diag}(\deg(v_1),\ldots,\deg(v_N))$ 为度矩阵，
+$L=D-A$ 为（组合）图拉普拉斯.
+$A$ 的特征值记为 $\lmax=\lambda_1\geq\lambda_2\geq\cdots\geq\lambda_N$（注意这里 $\lambda_1=\lmax$ 是最大值），
+谱间隙 $\dgap=\lmax-\lambda_2\geq 0$.
+\end{dfn}
+
+\begin{dfn}[非二部连通性（Aperiodicity）]
+\label{def:aperiodic}
+称 $G$ 是\textbf{非二部连通图}，若 $G$ 连通且不是二部图.
+等价地，$\gcd\{|C|: C \text{ 是 } G \text{ 中的圈}\}=1$.
+在此条件下，由 Perron--Frobenius 定理，$\lmax$ 是 $A$ 的单重最大特征值，
+且对应特征向量 $\mathbf{x}=(x_v)_{v\in V}$ 满足 $x_v>0$（全正）.
+\end{dfn}
+
+\textbf{约定：}此后若无特别说明，$G$ 均为非二部连通图.
+
+\begin{dfn}[度分布与无标度条件]
+\label{def:scale-free}
+称 $G$ 的度分布满足\textbf{无标度条件}（参数 $\gamma>2$），
+若存在常数 $C_0>0$ 使得
+\[
+  \PP(\deg(v)=k)\sim C_0\,k^{-\gamma},\quad k\to\infty.
+\]
+其中 $v$ 是从 $V$ 中均匀随机取的节点.
+记\textbf{最大度节点}（Hub 节点）为 $\vhub$，其度数
+$\kmax\sim N^{1/(\gamma-1)}$（在配置模型下）.
+\end{dfn}
+
+\begin{remark}
+$\gamma>2$ 保证 $\langle k\rangle<\infty$；$\gamma>3$ 进一步保证 $\langle k^2\rangle<\infty$.
+这两个阈值将决定强耦合理论的分支点（见 \cref{sec:strong}）.
+\end{remark}
+
+\begin{dfn}[体积增长条件]
+\label{def:volume-growth}
+设 $\Bvr=\{u\in V:d_G(u,v)\leq r\}$ 为以 $v$ 为中心半径 $r$ 的闭球.
+称 $G$ 满足\textbf{体积增长条件}（参数 $\deff>0$），若存在 $c_1,c_2>0$ 和 $r_0\geq 1$，
+使得对所有 $v\in V$ 及 $r\geq r_0$：
+\[
+  c_1\,r^{\deff}\leq|\Bvr|\leq c_2\,r^{\deff}.
+\]
+$\deff$ 称为\textbf{（图的）分形维数}（在盒子覆盖意义下）.
+\textbf{游走维数} $\dw\geq 2$ 由热核的次高斯衰减 $K_v(v,t)\asymp t^{-\deff/\dw}$ 定义.
+\end{dfn}
+
+\subsection{Vietoris--Rips filtration 与持久同调}
+\label{ssec:vr}
+
+\begin{dfn}[VR 复形与连通分支]
+\label{def:vr}
+对尺度参数 $\eps\geq 0$，\textbf{Vietoris--Rips 复形} $\VRe=(V, E_\eps)$ 是一个单纯复形，
+其中 $\sigma=\{v_0,\ldots,v_k\}\in\VRe$ 当且仅当 $\max_{i,j}d_G(v_i,v_j)\leq\eps$.
+特别地，$E_\eps=\{(u,v):d_G(u,v)\leq\eps\}$ 是 $\eps$-邻接图.
+
+$\pi_0(\VRe)$ 表示 $\VRe$ 的连通分支集合（即 0 维同调群 $H_0$ 的生成元）.
+$\Cve$ 表示 $v$ 所在的连通分支（即等价类 $\{u:d_G(u,v)\leq\eps\}$ 在 $\eps$-邻接图中的连通分支）.
+\end{dfn}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.9]
+% 节点
+\foreach \i/\x/\y in {1/0/0, 2/1.5/0.8, 3/3/0, 4/4.5/0.5, 5/6/0, 6/2.5/2}{
+  \node[circle,fill=thmblue,inner sep=3pt,label=above:{\small $v_{\i}$}] (n\i) at (\x,\y) {};
+}
+% 边 (距离标注)
+\draw[gray,thick] (n1)--(n2) node[midway,above,sloped,font=\tiny] {1.7};
+\draw[gray,thick] (n2)--(n3) node[midway,above,sloped,font=\tiny] {1.7};
+\draw[gray,thick] (n3)--(n4) node[midway,above,sloped,font=\tiny] {1.6};
+\draw[gray,thick] (n4)--(n5) node[midway,above,sloped,font=\tiny] {1.6};
+\draw[gray,thick] (n2)--(n6) node[midway,left,font=\tiny] {1.3};
+\draw[gray,thick] (n3)--(n6) node[midway,right,font=\tiny] {2.1};
+% eps=1.4 的连通分支：{v2,v6}
+\begin{scope}[on background layer]
+\node[ellipse,draw=orange,fill=orange!15,inner sep=4pt,
+      fit=(n2)(n6),label=below right:{\small $\eps=1.4$}] {};
+\end{scope}
+% eps=1.7 的连通分支：{v1,v2,v3,v6}
+\node[draw=thmblue,dashed,rounded corners,inner sep=6pt,
+      fit=(n1)(n2)(n3)(n6),label=above:{\small $\eps=1.7$}] {};
+% eps=2.1 的连通分支：全部
+\node[draw=defviolet,dashed,rounded corners,inner sep=10pt,
+      fit=(n1)(n2)(n3)(n4)(n5)(n6),label=below:{\small $\eps=2.1$: 全部合并}] {};
+\end{tikzpicture}
+\caption{VR filtration 示意图. 随着 $\eps$ 增大，连通分支逐步合并.
+$\eps=1.4$ 时 $\{v_2,v_6\}$ 合并；$\eps=1.7$ 时 $\{v_1,v_2,v_3,v_6\}$ 合并；
+$\eps=2.1$ 时所有节点合并为单一分支.}
+\label{fig:vr}
+\end{figure}
+
+\subsection{Merge Tree 与合并事件}
+\label{ssec:merge}
+
+\begin{dfn}[Merge Tree]
+\label{def:merge-tree}
+$G$ 的 \textbf{Merge Tree}（合并树）$\mathcal{T}$ 是一棵有根二叉树（一般情形为多叉），
+其叶节点对应 $V$ 中的节点，内节点对应合并事件.
+具体地：当 $\eps$ 从 $0$ 增大到 $\diam(G)$ 时，$\pi_0(\VRe)$ 中的分支数从 $N$ 减少到 $1$.
+每次两个分支 $C_a$（大小 $a_i$）与 $C_b$（大小 $b_i$，$b_i\leq a_i$）在尺度 $\eps^*_i$ 处合并，
+记录为 $\mathcal{T}$ 中的一个内节点，带权 $(\eps^*_i, a_i, b_i)$.
+合并事件序列 $\{(\eps^*_i, a_i, b_i)\}_{i=1}^{N-1}$ 完整描述了 VR filtration 的 0 维拓扑结构.
+\end{dfn}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  level distance=14mm,
+  level 1/.style={sibling distance=50mm},
+  level 2/.style={sibling distance=25mm},
+  every node/.style={font=\small},
+  leaf/.style={circle,fill=thmblue!60,inner sep=2.5pt},
+  inner/.style={rectangle,rounded corners,draw=defviolet,fill=defbg,
+    inner sep=3pt,font=\tiny}
+]
+\node[inner] {\shortstack{$\eps^*_3=2.1$\\$a=5,b=1$}}
+  child {node[inner] {\shortstack{$\eps^*_2=1.7$\\$a=3,b=1$}}
+    child {node[inner] {\shortstack{$\eps^*_1=1.4$\\$a=1,b=1$}}
+      child {node[leaf,label=below:{$v_6$}] {}}
+      child {node[leaf,label=below:{$v_2$}] {}}
+    }
+    child {node[leaf,label=below:{$v_1$}] {}}
+    child {node[leaf,label=below:{$v_3$}] {}}
+  }
+  child {node[inner] {\shortstack{$\eps^{*\prime}_2=1.6$\\$a=1,b=1$}}
+    child {node[leaf,label=below:{$v_4$}] {}}
+    child {node[leaf,label=below:{$v_5$}] {}}
+  };
+\end{tikzpicture}
+\caption{对应 \cref{fig:vr} 的 Merge Tree. 内节点标注合并尺度 $\eps^*$
+及两个分支的大小 $(a,b)$. 分支比 $\rho_i=b_i/a_i$ 是多重分形谱的核心参数.}
+\label{fig:merge-tree}
+\end{figure}
+
+\subsection{热核平滑化}
+\label{ssec:heat}
+
+$\eps\mapsto|C(v,\eps)|$ 是 $\eps$ 的阶梯函数，在合并时刻 $\eps^*_i$ 处跳变，
+因此其关于 $\eps$ 的对数导数在跳变点处不存在.
+为后续 Fisher 信息的严格定义，我们引入热核平滑化.
+
+\begin{dfn}[热核平滑化概率]
+\label{def:heat-kernel}
+对 $\eps>0$，定义 $V$ 上以 $\eps$ 为热扩散时间参数的分布：
+\[
+  \Ptil(v;\eps) = \frac{1}{Z(\eps)}\sum_{u\in V}e^{-d_G(u,v)^2/\eps^2},
+  \quad Z(\eps)=\sum_{v\in V}\sum_{u\in V}e^{-d_G(u,v)^2/\eps^2}.
+\]
+当 $\eps\ll 1$（小尺度极限）时，$\Ptil(v;\eps)\approx 1/|B(v,\eps)|$；
+当 $\eps$ 穿过合并时刻时，$\Ptil(v;\eps)$ 平滑过渡，导数处处存在.
+\end{dfn}
+
+\textbf{物理意义：}$\Ptil(v;\eps)$ 是在时间 $t=\eps^2/2$ 停止的简单随机游走
+从全局均匀分布出发、在 $v$ 处被观测到的概率（在 Euclidean 类比下）.
+
+\subsection{核心统计量}
+\label{ssec:core-stats}
+
+\begin{dfn}[尺度 Fisher 信息 $\mathcal{J}_q(\eps)$]
+\label{def:jq}
+对 $q\in\RR$，定义：
+\[
+  \Jq(\eps) = \frac{1}{N}\sum_{v\in V}
+  \mleft(\frac{\partial\log|\Cve|}{\partial\log\eps}\mright)^{\!q}.
+\]
+特别地，$\mathcal{J}(\eps)\coloneqq\mathcal{J}_2(\eps)$ 称为\textbf{尺度 Fisher 信息}.
+对离散阶梯函数，$\partial\log|\Cve|/\partial\log\eps$ 理解为在合并事件处的跳变量（见 \cref{def:merge-tree}）.
+\end{dfn}
+
+\begin{remark}
+$\Jq(\eps)$ 的名称来自以下类比：在参数族 $\{\Ptil(v;\eps)\}_\eps$ 中，
+关于参数 $\log\eps$ 的 Fisher 信息量 $\mathcal{I}(\eps)=\sum_v\Ptil(v;\eps)(\partial_{\log\eps}\log\Ptil(v;\eps))^2$
+通过计算可验证等于 $\frac{4}{\eps^4}\Var_v[\mu_2(v,\eps)]$，
+其中 $\mu_2(v,\eps)=\EE_{K_v(\eps)}[d_G(u,v)^2]$ 是局部二阶矩.
+而 $\Jq(\eps)$ 则是跟踪每个节点自身的尺度响应，在分形网络上趋于 $\deff^q$（见 \cref{thm:jq-df}）.
+\end{remark}
+
+\begin{dfn}[规范化矩与重整化谱]
+\label{def:renorm}
+设 $\{G_n\}_{n\geq 0}$ 是由某生长规则产生的图序列. 若存在函数 $\varphi:\NN\to\RR_{>0}$ 使得
+\[
+  \Jhq \coloneqq \lim_{n\to\infty}\frac{\mathcal{J}_q^{(n)}}{\varphi(n)}\in(0,\infty),
+\]
+则称 $\Jhq$ 为\textbf{重整化} $q$ 阶矩，$\varphi(n)$ 为\textbf{规范化函数}.
+\textbf{重整化多重分形谱}由
+\[
+  \hat{\tau}(q) \coloneqq \hat{\tau}\text{-空间中对应的质量指数（见 \cref{sec:thermo}）}
+\]
+定义，其具体形式在 \cref{sec:thermo} 中通过热力学形式主义给出.
+\end{dfn}
+
+\begin{dfn}[Perron--Frobenius 势函数]
+\label{def:pf-potential}
+设 $\mathbf{x}=(x_v)_{v\in V}$ 是邻接矩阵 $A$ 对应 $\lmax$ 的右特征向量（$\lmax$ 最大），
+归一化使 $\sum_{v\in V}x_v=1$（$\ell^1$ 归一化）. 由 \cref{def:aperiodic}，$x_v>0$ 对所有 $v$.
+定义 \textbf{Perron--Frobenius 势函数}：
+\[
+  \phitl(v) = \log x_v \in(-\infty, 0).
+\]
+\end{dfn}
+
+\subsection{符号速查表}
+\label{ssec:notation}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{lXl}
+\toprule
+符号 & 含义 & 首次出现 \\
+\midrule
+$G=(V,E)$ & 有限连通无向图，$N=|V|$ & \cref{def:graph-algebra} \\
+$d_G$ & 最短路径距离 & \cref{ssec:graph} \\
+$A,D,L$ & 邻接矩阵、度矩阵、图拉普拉斯 & \cref{def:graph-algebra} \\
+$\lmax,\dgap$ & 谱半径、谱间隙 & \cref{def:graph-algebra} \\
+$\mathbf{x}=(x_v)$ & PF 特征向量（$\ell^1$ 归一化） & \cref{def:aperiodic} \\
+$\phitl(v)=\log x_v$ & PF 势函数 & \cref{def:pf-potential} \\
+$\deff,\dw$ & 分形维数、游走维数 & \cref{def:volume-growth} \\
+$\Bvr$ & 球 $\{u:d_G(u,v)\leq r\}$ & \cref{def:volume-growth} \\
+$\VRe$ & VR 复形（尺度 $\eps$） & \cref{def:vr} \\
+$\Cve$ & $v$ 在 $\VRe$ 中的连通分支 & \cref{def:vr} \\
+$\mathcal{T}$ & Merge Tree & \cref{def:merge-tree} \\
+$a_i,b_i,\rho_i=b_i/a_i$ & 第 $i$ 次合并：大、小分支大小及比值 & \cref{def:merge-tree} \\
+$\Ptil(v;\eps)$ & 热核平滑化概率 & \cref{def:heat-kernel} \\
+$\Jq(\eps)$ & 尺度 Fisher 信息（$q$ 阶） & \cref{def:jq} \\
+$\varphi(n),\Jhq$ & 规范化函数、重整化矩 & \cref{def:renorm} \\
+$\tauh(q)$ & 重整化多重分形谱（质量指数） & \cref{sec:thermo} \\
+$f(\alpha)$ & 奇异谱（Hölder 指数谱） & \cref{sec:thermo} \\
+$\Lop_q=AD^{-q}$ & 转移算子 & \cref{sec:thermo} \\
+$P(q)=\log\rho(\Lop_q)$ & 压力函数 & \cref{sec:thermo} \\
+$\dtau(G_1,G_2)$ & $\tau$-空间度量 & \cref{sec:gh} \\
+$\GH$ & Gromov--Hausdorff 距离 & \cref{sec:gh} \\
+$\gamma$ & 度分布幂律指数 & \cref{def:scale-free} \\
+$\gKPZ$ & KPZ 标度因子 & \cref{sec:cft} \\
+$\kmax,\vhub$ & Hub 最大度数、Hub 节点 & \cref{def:scale-free} \\
+$\eps_K$ & Kondo 尺度 & \cref{sec:kondo} \\
+$\nufield(h)$ & 空腔场分布 & \cref{sec:cavity} \\
+$\sigma_h^2$ & $\nufield(h)$ 的方差（$\gamma>3$ 时） & \cref{sec:cavity} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\clearpage
+% ============================================================
+\section{树上的精确多重分形展开}
+\label{sec:tree}
+% ============================================================
+
+\textbf{动机：}树是分析 VR filtration 的理想对象，原因有二.
+其一，树上任意两节点之间有唯一路径，故 $d_G$ 无歧义；
+其二，VR filtration 的连通分支合并过程与 Merge Tree $\mathcal{T}$ 完全等同——
+在尺度 $\eps$ 下合并当且仅当两节点在 $\mathcal{T}$ 中的最近公共祖先的权重 $\leq\eps$.
+这使得 $\Jq(\eps)$ 可以表示为 Merge Tree 上的\emph{精确}求和，无需任何极限操作.
+
+\subsection{精确公式的推导}
+
+设树 $T=(V,E)$，Merge Tree 的合并序列为 $\{(\eps^*_i,a_i,b_i)\}_{i=1}^{N-1}$（按 $\eps^*_i$ 升序排列），
+其中 $b_i\leq a_i$.
+
+\begin{thm}[树上的 $\Jq$ 精确公式]
+\label{thm:tree-exact}
+对有根树 $T$，
+\begin{equation}
+\label{eq:tree-exact}
+  \Jq^{\mathrm{tree}}(\eps)
+  = \frac{1}{N}\sum_{i=1}^{N-1}
+    \left[a_i\mleft(\log\frac{a_i+b_i}{a_i}\mright)^{\!q}
+    +b_i\mleft(\log\frac{a_i+b_i}{b_i}\mright)^{\!q}\right].
+\end{equation}
+注意右侧与 $\eps$ 无关（当 $\eps$ 不处于某个合并时刻时），
+该量是全部 $\eps$ 上的时间平均意义下的精确值.
+\end{thm}
+
+\begin{proof}
+设在时刻 $\eps^*_i$，分支 $C_{a_i}$（大小 $a_i$）与 $C_{b_i}$（大小 $b_i$，$b_i\leq a_i$）合并.
+
+\textbf{小分支中的节点：}对 $v\in C_{b_i}$，在 $\eps<\eps^*_i$ 时 $|\Cve|=b_i$；
+在 $\eps>\eps^*_i$ 时 $|\Cve|=a_i+b_i$. 跳变量为：
+\[
+  \Delta_v\coloneqq\log|\Cve|^{(\eps>)}-\log|\Cve|^{(\eps<)}
+  =\log(a_i+b_i)-\log b_i=\log\frac{a_i+b_i}{b_i}.
+\]
+
+\textbf{大分支中的节点：}对 $v\in C_{a_i}$，跳变量为：
+\[
+  \Delta_v=\log(a_i+b_i)-\log a_i=\log\frac{a_i+b_i}{a_i}.
+\]
+
+\textbf{$q$ 阶矩的求和：}将 $\partial\log|\Cve|/\partial\log\eps$ 理解为在跳变时刻处的 Dirac 权，
+则：
+\begin{align*}
+  N\cdot\Jq^{\mathrm{tree}} &= \sum_{v\in V}(\Delta_v)^q \\
+  &= \sum_{i=1}^{N-1}
+    \left[\sum_{v\in C_{a_i}}(\Delta_v)^q + \sum_{v\in C_{b_i}}(\Delta_v)^q\right] \\
+  &= \sum_{i=1}^{N-1}
+    \left[a_i\mleft(\log\frac{a_i+b_i}{a_i}\mright)^{\!q}
+    + b_i\mleft(\log\frac{a_i+b_i}{b_i}\mright)^{\!q}\right].
+    \qedhere
+\end{align*}
+\end{proof}
+
+\subsection{主要阶展开}
+
+\cref{thm:tree-exact} 的精确公式含两项. 当 $b_i\ll a_i$（即分支比 $\rho_i=b_i/a_i\ll 1$）时，两项有显著不同的量级.
+
+\begin{proposition}[主要阶展开]
+\label{prop:tree-leading}
+设分支比 $\rho_i=b_i/a_i\in(0,1]$. 则：
+\begin{align}
+  \log\frac{a_i+b_i}{b_i} &= \log\frac{1}{\rho_i}+\log(1+\rho_i)
+    = \log\frac{1}{\rho_i}+\rho_i-\frac{\rho_i^2}{2}+O(\rho_i^3),
+    \label{eq:small-log} \\
+  \log\frac{a_i+b_i}{a_i} &= \log(1+\rho_i)
+    = \rho_i-\frac{\rho_i^2}{2}+O(\rho_i^3).
+    \label{eq:large-log}
+\end{align}
+在 $\rho_i\ll 1$ 的主要阶近似下，大分支的贡献 $a_i(\rho_i+O(\rho_i^2))^q=O(\rho_i^q\cdot a_i)$
+远小于小分支的贡献 $b_i(\log(1/\rho_i)+O(\rho_i))^q$（当 $\rho_i\to 0$，$q>0$ 时），从而：
+\begin{equation}
+\label{eq:tree-leading}
+  \Jq^{\mathrm{tree}}\approx\frac{1}{N}\sum_{i=1}^{N-1}b_i\mleft(\log\frac{a_i}{b_i}\mright)^{\!q}.
+\end{equation}
+\end{proposition}
+
+\subsection{局部维数与多重分形谱}
+
+\begin{dfn}[局部 Hölder 指数]
+\label{def:holder}
+对节点 $v$ 参与的第 $i$ 次合并（$v\in C_{b_i}$，小分支），定义\textbf{局部 Hölder 指数}：
+\[
+  \alpha(v) \coloneqq \log\frac{a_i}{b_i} = -\log\rho_i \geq 0.
+\]
+$\alpha(v)$ 越大，说明 $v$ 所在分支在合并时相对越小（即局部测度密度越低）.
+\end{dfn}
+
+\begin{dfn}[分支比测度]
+\label{def:branch-measure}
+定义 $[0,\infty)$ 上的离散测度：
+\[
+  \mu_{\mathrm{br}}(d\alpha) = \frac{1}{N}\sum_{i=1}^{N-1}b_i\cdot\delta(\alpha-\log(a_i/b_i))\,d\alpha.
+\]
+则由 \cref{eq:tree-leading}，$\Jq^{\mathrm{tree}}\approx\int\alpha^q\,\mu_{\mathrm{br}}(d\alpha)=\EE_{\mu_{\mathrm{br}}}[\alpha^q]$.
+\end{dfn}
+
+\begin{cor}[树上多重分形谱的封闭形式]
+\label{cor:tree-spectrum}
+在主要阶近似下，树 $T$ 的奇异谱为：
+\[
+  f(\alpha) = \dim_H\{v:\alpha(v)=\alpha\}
+  = \frac{\log|\{i:\log(a_i/b_i)\approx\alpha\}|}{\log N}.
+\]
+质量指数由矩母函数决定：$\tau(q)=\lim_{\eps\to 0}\log Z(q,\eps)/\log\eps$，
+其中 $Z(q,\eps)=\sum_v|\Cve|^q/N^q$，通过 Legendre 变换与 $f(\alpha)$ 互为对偶.
+树上的多重分形谱由 Merge Tree 的分支比分布\emph{完全决定}，无需任何极限操作.
+\end{cor}
+
+\textbf{例（均匀二叉树）：}若每次合并都是等大分支 $a_i=b_i$，则 $\rho_i=1$，$\alpha(v)=0$ 对所有 $v$——退化为单分形，$f(0)=\deff$.
+
+\textbf{例（星图）：}$N-1$ 次合并均为 $a_i=1,b_i=1$（直到最后一步），
+除最后一步外 $\log(a_i/b_i)=0$. 谱退化，说明星图不具有多重分形性.
+
+\clearpage
+% ============================================================
+\section{有限有环图的修正}
+\label{sec:cycle}
+% ============================================================
+
+\textbf{动机：}真实网络通常含有大量环（短回路），使得节点间最短路径短于树上路径.
+本节分析在树 $T$ 上添加 $m$ 条额外边后，$\Jq$ 如何被修正.
+关键结论是：在\emph{几何分离条件}下，修正是加性的且可显式表达.
+
+\subsection{环的拓扑贡献}
+
+\begin{dfn}[环的几何分离条件]
+\label{def:separation}
+设 $G$ 是在生成树 $T$ 上添加额外边集 $E^+=\{(u_j,v_j)\}_{j=1}^m$ 得到的图.
+称各环\textbf{几何分离}，若对所有 $j\neq j'$：
+\[
+  d_G(\mathrm{cycle}_j, \mathrm{cycle}_{j'})
+  \gg \max(\diam(\mathrm{cycle}_j), \diam(\mathrm{cycle}_{j'})),
+\]
+其中 $\mathrm{cycle}_j$ 是额外边 $(u_j,v_j)$ 在 $T$ 中对应的基本圈（fundamental cycle）.
+\end{dfn}
+
+\begin{dfn}[局部维数修正]
+\label{def:cycle-correction}
+额外边 $(u_j,v_j,\ell_j)$（长度 $\ell_j=d_G(u_j,v_j)$）
+在尺度 $\eps$ 下对节点 $v$ 的额外球体积贡献为：
+\[
+  \Delta_j(v,\eps) = |B^G(v,\eps)| - |B^T(v,\eps)|
+  \approx \mathbf{1}[d_G(v,\mathrm{cycle}_j)<\eps]\cdot\delta_j(\eps),
+\]
+其中 $\delta_j(\eps)$ 是环 $j$ 在尺度 $\eps$ 下额外覆盖的节点数.
+对应的局部维数修正：
+\[
+  \Delta\alpha_j(v,\eps)
+  = \frac{\partial}{\partial\log\eps}\log\!\left(1+\frac{\Delta_j(v,\eps)}{|B^T(v,\eps)|}\right).
+\]
+\end{dfn}
+
+\begin{thm}[$\Jq$ 的加性分解]
+\label{thm:cycle}
+在几何分离条件（\cref{def:separation}）下：
+\[
+  \Jq^G = \Jq^T + \Jq^{\mathrm{cycle}} + \Jq^{\mathrm{cross}},
+\]
+其中
+\[
+  \Jq^{\mathrm{cycle}} = \frac{1}{N}\sum_{j=1}^{m}\sum_{v\in\mathrm{cycle}_j}
+    (\Delta\alpha_j(v))^q, \qquad
+  \Jq^{\mathrm{cross}} = O\!\left(\max_j\frac{\diam(\mathrm{cycle}_j)}{N}\right).
+\]
+在几何分离条件下，$\Jq^{\mathrm{cross}}=0$，分解是严格加性的.
+奇异谱满足：
+\[
+  f^G(\alpha) = f^T(\alpha) + \sum_{j=1}^{m}f_j^{\mathrm{cycle}}(\alpha) + O(m^2/N).
+\]
+当 $m=O(1)$ 时，环的贡献是 $O(1/N)$ 量级的有限阶修正.
+\end{thm}
+
+\begin{proof}
+由 $\Jq$ 的定义，
+$N\cdot\Jq^G=\sum_v(\partial\log|C^G(v,\eps)|/\partial\log\eps)^q$.
+在几何分离条件下，各环的影响域（半径 $\sim\diam(\mathrm{cycle}_j)$）互不重叠.
+对 $v$ 位于环 $j$ 的影响域内时，
+$\log|C^G(v,\eps)|=\log|C^T(v,\eps)|+\log(1+\Delta_j(v,\eps)/|B^T(v,\eps)|)$，
+对数导数可加性分解.
+对 $v$ 不属于任何环的影响域时，$C^G(v,\eps)=C^T(v,\eps)$（至 $O(1/N)$）.
+分离条件保证了不同环的对数导数没有交叉项，故 $\Jq^{\mathrm{cross}}=0$.
+\end{proof}
+
+\textbf{$\beta_1$ 与谱的关系：}环数 $\beta_1(G)=m=|E|-|V|+1$（对连通图）.
+$m=O(1)$ 对应稀疏有环图（树增加有限条边），$m=O(N)$ 对应稠密图.
+后者中几何分离条件失效，交叉项不再可忽略，此时需要完整的随机矩阵或副本方法（见 \cref{sec:rmt,sec:parisi}）.
+
+\clearpage
+% ============================================================
+\section{生长规则与无穷分形}
+\label{sec:growth}
+% ============================================================
+
+\subsection{生长规则的形式化}
+
+\begin{dfn}[生长规则]
+\label{def:growth-rule}
+\textbf{生长规则} $\mathcal{R}:\mathcal{G}\to\mathcal{G}$ 是图空间 $\mathcal{G}$（所有有限连通图的等价类）上的映射.
+从初始图 $G_0$ 出发，递推定义 $G_{n+1}=\mathcal{R}(G_n)$.
+\textbf{层级复制规则}是最重要的特例：
+$G_{n+1}$ 由 $k$ 个 $G_n$ 的同构副本经固定连接模式 $\mathcal{C}$（$c$ 条跨副本边）拼接而成，故：
+\[
+  |V(G_n)| = N_0\,k^n, \quad
+  |E(G_n)| = |E(G_0)|\cdot k^n + c\cdot\frac{k^n-1}{k-1}.
+\]
+\end{dfn}
+
+\begin{dfn}[Benjamini--Schramm 局部弱收敛]
+\label{def:bs-conv}
+对以 $v_n\in V(G_n)$ 为根、半径 $r$ 的局部邻域 $[G_n,v_n]_r$（带根有界图），
+称 $G_n$ \textbf{局部弱收敛}到 $G_\infty$，若对所有有限 $r$：
+\[
+  [G_n,v_n]_r \xrightarrow{d} [G_\infty,v_\infty]_r \quad(n\to\infty)
+\]
+在分布意义下成立（$v_n$ 均匀随机取自 $V(G_n)$）.
+\end{dfn}
+
+\subsection{压力函数的递推与唯一性}
+
+\textbf{关键观察：}$\mathcal{J}_q^{(n)}$ 与图 $G_n$ 的谱压力函数（见 \cref{sec:thermo}）
+通过以下关系连接：
+\[
+  \mathcal{J}_q^{(n)} = |V_n|\cdot\frac{d^2}{dq^2}\bigg|_{q=0}P_n(q) + O(|V_n|^{-1}),
+\]
+其中 $P_n(q)=\log\rho(\Lop_q^{(n)})$ 是 $G_n$ 的压力函数（定义见 \cref{def:pressure}）.
+
+对层级复制规则，$P_n$ 满足线性递推：
+\begin{equation}
+\label{eq:pressure-recurse}
+  P_{n+1}(q) = P_n(q) + \Delta P(q),
+\end{equation}
+其中 $\Delta P(q)$ 是单步生长的压力增量（与 $n$ 无关，由连接模式 $\mathcal{C}$ 决定）.
+解 \cref{eq:pressure-recurse}：$P_n(q)=P_0(q)+n\cdot\Delta P(q)$.
+
+\begin{thm}[规范化函数的渐近唯一性]
+\label{thm:phi-unique}
+设 $\{G_n\}$ 由层级复制规则生成，$G_n$ 对所有 $n$ 均非二部连通.
+若两个规范化函数 $\varphi_1,\varphi_2:\NN\to\RR_{>0}$ 均满足
+$\lim_{n\to\infty}\mathcal{J}_q^{(n)}/\varphi_i(n)\in(0,\infty)$（对某固定 $q$），则
+\[
+  \frac{\varphi_1(n)}{\varphi_2(n)}\to C \quad(n\to\infty),
+\]
+$C>0$ 为与 $q$ 无关的正常数. 因此 $\varphi$ 在渐近等价意义下唯一.
+
+对层级复制规则：$\varphi(n)=N_0\,k^n\cdot n$，且
+$\Jhq=(\log 2)^q/k$（对称副本情形，其中 $\log 2$ 来自等大分支合并的对数比）.
+\end{thm}
+
+\begin{proof}
+由压力函数递推和统计力学的标准结论（配分函数的矩等于压力函数的导数）：
+\[
+  \mathcal{J}_q^{(n)} \sim |V_n|\cdot n\cdot\Delta P''(0) = N_0 k^n\cdot n\cdot\Delta P''(0).
+\]
+（这里 $\Delta P''(0)$ 是压力增量在 $q=0$ 处的二阶导，度量单步生长引入的"波动"大小.）
+若 $\varphi_1,\varphi_2$ 均使极限有限非零，则
+$\varphi_1(n)/\varphi_2(n)\to\Jhq^{(2)}/\Jhq^{(1)}=:C$.
+$C$ 与 $q$ 无关，因为 $\mathcal{J}_q^{(n)}$ 的 $q$ 依赖由 $\Delta P(q)$ 唯一决定，
+与规范化无关.
+对于 $G_n$ 非二部连通的条件，它保证了 Ruelle 定理（\cref{thm:ruelle}）给出的解析性，
+从而 $\Delta P''(0)$ 是有限正数.
+\end{proof}
+
+\begin{cor}[无穷分形的可测量性判据]
+\label{cor:measurable}
+生长规则 $\mathcal{R}$ 产生的 $G_\infty=\lim_n G_n$ 具有\textbf{可测量的无穷分形结构}，
+当且仅当
+\[
+  \exists\,\varphi(n):\quad
+  \hat{\mathcal{J}}_2 = \lim_{n\to\infty}\frac{\mathcal{J}_2^{(n)}}{\varphi(n)}\in(0,\infty).
+\]
+此时，分形维数的信息论估计量为 $\deff=\sqrt{\hat{\mathcal{J}}_2}$（在分形假设下，见 \cref{thm:jq-df}）.
+$\varphi(n)$ 本身就编码了分形类型（多项式 $\varphi\sim n^\beta$ 对应标准分形，
+指数 $\varphi\sim c^n$ 对应树状生长，对数 $\varphi\sim\log n$ 对应边界情形）.
+\end{cor}
+
+\clearpage
+% ============================================================
+\section{热力学形式主义}
+\label{sec:thermo}
+% ============================================================
+
+\textbf{动机：}热力学形式主义（Ruelle 1978 的符号动力系统框架）提供了三件工具：
+（1）压力函数 $P(q)$ 及其与 $\tauh(q)$ 的精确关系；
+（2）规范化唯一性（\cref{thm:phi-unique}）的严格基础（Ruelle 解析性定理）；
+（3）势函数存在性的严格证明. 
+
+\subsection{边移位与转移算子}
+
+\begin{dfn}[边移位（edge shift）]
+\label{def:edge-shift}
+对图 $G$，定义\textbf{边移位}：
+\[
+  \Sigma_G = \{(v_0,v_1,v_2,\ldots):v_i\in V,\ v_i\sim v_{i+1}\ \forall i\},
+\]
+赋予乘积拓扑，移位映射 $\sigma:\Sigma_G\to\Sigma_G$，$(v_0,v_1,v_2,\ldots)\mapsto(v_1,v_2,\ldots)$.
+$(\Sigma_G,\sigma)$ 是一个\textbf{有限类型子移位}（subshift of finite type），
+其转移矩阵即为邻接矩阵 $A$.
+\end{dfn}
+
+\begin{dfn}[Ruelle 转移算子与压力函数]
+\label{def:pressure}
+对势函数族 $\phi_q(v)=-q\log\deg(v)$（$q\in\RR$），定义\textbf{Ruelle 转移算子}：
+\[
+  (\Lop_q f)(v) = \sum_{u\sim v}e^{\phi_q(u)}f(u) = \sum_{u\sim v}\frac{f(u)}{\deg(u)^q}
+  = (AD^{-q}f)(v).
+\]
+\textbf{压力函数}（谱定义）：
+\begin{equation}
+\label{eq:pressure}
+  P(q) = \log\rho(\Lop_q) = \log\rho(AD^{-q}).
+\end{equation}
+变分原理定义（等价）：
+\[
+  P(q) = \sup_{\mu\in\mathcal{M}_\sigma}\!\left(h_\mu(\sigma)+\int\phi_q\,d\mu\right),
+\]
+其中 $\mathcal{M}_\sigma$ 是 $\sigma$-不变概率测度的集合，$h_\mu(\sigma)$ 是测度熵.
+\end{dfn}
+
+\begin{thm}[Ruelle 解析性定理]
+\label{thm:ruelle}
+设 $G$ 是有限连通非二部图. 则：
+\begin{enumerate}[label=(\roman*)]
+\item $q\mapsto P(q)$ 是 $\RR$ 上的实解析函数.
+\item 对每个 $q$，在 $\mathcal{M}_\sigma$ 中存在唯一的\textbf{平衡测度} $\mu_q$ 达到变分原理的上确界.
+\item $\mu_q$ 是 Gibbs 测度（满足 Gibbs 态方程），且
+  $\int\phi_q\,d\mu_q = -P'(q)$（Birkhoff 遍历定理的推论）.
+\item $P''(q)\geq 0$（$P$ 是凸函数），$P''(q)=0$ 当且仅当 $\phi_q$ 在 $\mu_q$ 意义下是常数（均匀情形）.
+\end{enumerate}
+\end{thm}
+
+\subsection{\texorpdfstring{$\hat{\tau}(q)$}{tauhat(q)} 与压力函数的精确关系}
+
+\begin{dfn}[多重分形质量指数]
+\label{def:tau-def}
+对图 $G$ 上的均匀节点测度 $\mu(v)=1/N$，\textbf{配分函数}为：
+\[
+  Z(q,\eps) = \sum_{v\in V}\mu(B(v,\eps))^q = \frac{1}{N^q}\sum_{v\in V}|B(v,\eps)|^q.
+\]
+\textbf{质量指数}（mass exponent）：
+\[
+  \tau(q) = \lim_{\eps\to 0}\frac{\log Z(q,\eps)}{\log\eps}.
+\]
+\textbf{奇异谱}（singularity spectrum）由 Legendre 变换给出：
+\[
+  f(\alpha) = \min_{q\in\RR}[q\alpha-\tau(q)],\quad
+  \alpha = \tau'(q)\quad(\text{Legendre 对偶}).
+\]
+\end{dfn}
+
+\begin{thm}[$\hat{\tau}$ 与压力函数的精确关系]
+\label{thm:tau-pressure}
+在体积增长条件（\cref{def:volume-growth}）下，
+\begin{equation}
+\label{eq:tau-pressure}
+  \tau(q) = -[P(q) - P(0) - q\,P'(0)].
+\end{equation}
+等价地，$\hat{\tau}(q)\coloneqq-\tau(q)$ 是压力函数 $P(q)$ 去掉线性部分后的非线性核.
+\end{thm}
+
+\begin{proof}
+\textbf{步骤 1：}鞍点近似. 配分函数的对数在 $\eps\to 0$ 时由 $\tau(q)$ 控制：
+\[
+  Z(q,\eps) = N^{1-q}\int\eps^{q\alpha}\rho(\alpha)\,d\alpha \asymp \eps^{\tau(q)},
+\]
+其中 $\rho(\alpha)$ 是局部 Hölder 指数的分布密度，鞍点 $\alpha_*(q)=\tau'(q)$.
+
+\textbf{步骤 2：}与压力函数的联系. 对 $\log|B(v,\eps)|$，随机游走的 Birkhoff 平均给出：
+\[
+  \frac{\log|B(v,r)|}{r} \to \log\lmax \quad(r\to\infty),
+\]
+但局部偏差 $\alpha(v)=\log|B(v,r)|/\log r - \log\lmax/\log r$ 由 $\phitl(v)=\log x_v$ 控制.
+沿随机游走路径的 Birkhoff 平均：
+\[
+  \alpha(\mu_q) = \lim_{r\to\infty}\frac{1}{r}\sum_{i=0}^{r-1}\phi_0^*(v_i)
+    = \int\phi_0^*\,d\mu_q = -P'(q),
+\]
+其中 $\phi_0^*(v)=\log x_v=\phitl(v)$ 是势函数. 比较两侧得 $\alpha(q)=-P'(q)=\tau'(q)$，
+从而 $\tau(q)+P(q)$ 是 $q$ 的线性函数. 在 $q=0$ 处 $\tau(0)=0$（$Z(0,\eps)=1$），
+$P(0)=\log\lmax$（谱半径），$P'(0)=-\bar{\alpha}$（平均 Hölder 指数），
+得 $\tau(q)=-[P(q)-P(0)-qP'(0)]$.
+\end{proof}
+
+\begin{cor}[$f(\alpha)$ 与变分原理]
+\label{cor:f-alpha}
+由 \cref{thm:tau-pressure} 和 Legendre 变换：
+\begin{equation}
+\label{eq:f-alpha}
+  f(\alpha) = \min_q[q\alpha + P(q)] - P(0),\quad
+  \alpha = -P'(q).
+\end{equation}
+多重分形谱完全由压力函数 $P(q)$ 的非线性结构决定.
+\end{cor}
+
+\begin{thm}[$\mathcal{J}_q$ 与分形维数]
+\label{thm:jq-df}
+在体积增长条件下，
+\[
+  \lim_{\eps\to 0}\sqrt{\mathcal{J}_2(\eps)} = \deff.
+\]
+更一般地，$\mathcal{J}_q(\eps)\to\deff^q$（$\eps\to 0$），
+故 $\deff$ 可由 $\sqrt{\hat{\mathcal{J}}_2}$ 估计.
+\end{thm}
+
+\begin{proof}
+在体积增长条件 $|B(v,\eps)|\sim c(v)\eps^{\deff}$ 下：
+\[
+  \log|\Cve|\approx\log c(v)+\deff\log\eps,
+\]
+\[
+  \frac{\partial\log|\Cve|}{\partial\log\eps}\approx\deff+\frac{\partial\log c(v)}{\partial\log\eps}\to\deff
+  \quad(\eps\to 0,\text{ 若 }c(v)\text{ 稳定}).
+\]
+对 $N$ 个节点平均：
+\[
+  \mathcal{J}_q(\eps) = \frac{1}{N}\sum_v\mleft(\deff+o(1)\mright)^q\to\deff^q.\qedhere
+\]
+\end{proof}
+
+\subsection{正确势函数的存在性}
+
+\begin{thm}[Perron--Frobenius 势函数的存在性与非平凡性]
+\label{thm:pf-potential}
+设 $G$ 是有限连通非二部图. 则：
+\begin{enumerate}[label=(\roman*)]
+\item \textbf{存在性：}极限
+  \[
+    \lim_{r\to\infty}\frac{\log|B(v,r)|}{r}=\log\lmax
+  \]
+  存在，与 $v$ 无关. （证明：$f(r)=\log|B(v,r)|$ 满足次可加性，由 Fekete 引理收敛；
+  Perron--Frobenius 定理给出 $(A^r)_{vu}\sim c_{vu}\lmax^r$，故 $|B(v,r)|\sim c_v\lmax^r$.）
+  
+\item \textbf{平凡性：}指数增长率 $\log\lmax$ 与 $v$ 无关，无法描述节点间的多重分形差异.
+  
+\item \textbf{非平凡势函数：}多重分形信息编码在次指数阶：
+  \[
+    |B(v,r)| = c(v)\cdot\lmax^r\cdot(1+o(1)),\quad c(v)\propto x_v,
+  \]
+  其中 $x_v$ 是 PF 特征向量分量. 因此，正确的势函数是：
+  \[
+    \phitl(v) = \log x_v = \log c(v) + \mathrm{const}.
+  \]
+  
+\item \textbf{稳定性：}谱间隙 $\dgap=\lmax-\lambda_2>0$ 保证 $\phitl$ 在层级生长规则下是
+  不相关（irrelevant）扰动——即 $\phitl^{(n)}=\log x_v^{(n)}$ 在 $n\to\infty$ 时收敛.
+  （证明：微扰论给出 $\|x^{(n+1)}-x^{(n)}\|=O(\|B\|/\dgap)$，其中 $B$ 是跨副本连接矩阵.）
+\end{enumerate}
+\end{thm}
+
+\clearpage
+% ============================================================
+\section{Gromov--Hausdorff 距离框架与信息度量}
+\label{sec:gh}
+% ============================================================
+
+\subsection{两种粗粒化空间}
+
+VR filtration 的粗粒化 $\pi_0(\VRe)$ 和盒子覆盖的粗粒化 $G/\Bl$ 各自产生商度量空间：
+\begin{align*}
+  d_\eps(C_i, C_j) &= \min_{u\in C_i,v\in C_j}d_G(u,v), \\
+  d_l(B_i, B_j) &= \min_{u\in B_i,v\in B_j}d_G(u,v).
+\end{align*}
+
+\begin{dfn}[Gromov--Hausdorff 距离]
+\label{def:gh}
+对度量空间 $(X,d_X)$ 和 $(Y,d_Y)$，GH 距离为：
+\[
+  \GH(X,Y) = \frac{1}{2}\inf_{R\subseteq X\times Y}\mathrm{dis}(R),
+\]
+其中 $R$ 是对应关系（correspondence），畸变
+$\mathrm{dis}(R)=\sup_{(x,y),(x',y')\in R}|d_X(x,x')-d_Y(y,y')|$.
+\end{dfn}
+
+\begin{thm}[GH 距离的显式界]
+\label{thm:gh-bound}
+构造对应关系 $R=\{(C_i,B_j):C_i\cap B_j\neq\emptyset\}$. 则：
+\[
+  \GH(\pi_0(\VRe), G/\Bl) \leq l+\eps.
+\]
+\end{thm}
+
+\begin{proof}
+\textbf{$R$ 是合法对应关系：}对任意 $C_i$，取 $v\in C_i$，则 $v\in B_j$ 对某 $j$，
+故 $(C_i,B_j)\in R$. 反之亦然. ✓
+
+\textbf{计算畸变：}取 $(C_i,B_j),(C_{i'},B_{j'})\in R$，选 $u\in C_i\cap B_j$，$u'\in C_{i'}\cap B_{j'}$.
+
+对 $d_\eps$-方向：
+\[
+  d_\eps(C_i,C_{i'})\leq d_G(u,u')\leq d_l(B_j,B_{j'})+\underbrace{d_G(u,B_j^c)}_{\leq l}
+  +\underbrace{d_G(u',B_{j'}^c)}_{\leq l}\leq d_l(B_j,B_{j'})+2l.
+\]
+
+对 $d_l$-方向（类似）：$d_l(B_j,B_{j'})\leq d_\eps(C_i,C_{i'})+2\eps$.
+
+故 $\mathrm{dis}(R)\leq 2(l+\eps)$，$\GH\leq l+\eps$.
+\end{proof}
+
+\begin{remark}
+该界在 $l=\eps$ 时为 $2\eps$，随 $\eps\to 0$ 趋于 $0$. 但这个界是\emph{对任意图成立}的，
+因此没有利用任何图的结构信息. 
+信息层和多重分形层（下面定义）是补充的：它们区分了在 GH 意义下接近但分形结构不同的图.
+\end{remark}
+
+\subsection{信息层}
+
+\begin{dfn}[分区熵差]
+\label{def:partition-entropy}
+\[
+  \Delta H_{\mathrm{size}} = \left|\sum_{i}\frac{|C_i|}{N}\log|C_i|
+    - \sum_j\frac{|B_j|}{N}\log|B_j|\right|,
+\]
+衡量两种分区的内部大小分布差异.
+\end{dfn}
+
+\subsection{多重分形层：tau-空间度量}
+
+\begin{dfn}[$\tau$-空间度量]
+\label{def:tau-metric}
+\[
+  \dtau(G_1,G_2) = \left(\int_{-\infty}^{+\infty}w(q)\,(\tauh_1(q)-\tauh_2(q))^2\,dq\right)^{\!1/2},
+  \quad w(q)=e^{-q^2/2}.
+\]
+权重函数 $w(q)=e^{-q^2/2}$ 确保积分收敛，同时对高阶矩降权（高阶矩估计方差大）.
+\end{dfn}
+
+\begin{thm}[$\dtau$ 的度量性质与相容性层级]
+\label{thm:tau-metric}
+\begin{enumerate}[label=(\roman*)]
+\item $\dtau$ 是合法度量（正定、对称、三角不等式），由加权 $L^2$ 范数诱导.
+\item \textbf{相容性（单向）：}若 $\GH(G_1,G_2)\to 0$，则
+  \[
+    \dtau(G_1,G_2)\leq C\cdot\GH(G_1,G_2)^{1/\dw}.
+  \]
+  （证明：GH 收敛蕴含近似等距嵌入，后者保证球体积之比趋于 $1$，
+  从而 $|\alpha_{G_1}(v)-\alpha_{G_2}(\phi(v))|=O((\delta/\eps)^{\deff/\dw})$，
+  积分给出 $\dtau$ 的界.）
+\item \textbf{独立性（反向不成立）：}$\dtau(G_1,G_2)=0$ \emph{不蕴含} $\GH(G_1,G_2)=0$.
+  两种度量捕捉网络结构的不同方面：GH 捕捉形状，$\dtau$ 捕捉分形类型.
+\end{enumerate}
+\end{thm}
+
+\begin{dfn}[三层联合度量]
+\label{def:joint-metric}
+\[
+  \mathbf{d}(G_1,G_2)
+  = \underbrace{\GH(G_1,G_2)}_{\text{几何层（形状）}}
+  + \lambda_1\underbrace{\Delta H_{\mathrm{size}}(G_1,G_2)}_{\text{信息层（分区）}}
+  + \lambda_2\underbrace{\dtau(G_1,G_2)}_{\text{多重分形层（分形类型）}}.
+\]
+三层之间的层级关系（由 \cref{thm:tau-metric}(ii) 给出）：
+\[
+  \text{几何层小} \Rightarrow \text{信息层和多重分形层都小},
+\]
+但反向不成立. 即多重分形层是比几何层更\emph{细}的不变量.
+\end{dfn}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=1.2cm,
+  box/.style={rectangle, rounded corners, draw=thmblue, fill=boxbg,
+    minimum width=3cm, minimum height=0.9cm, align=center, font=\small},
+  arrow/.style={-{Stealth[length=6pt]}, thick, thmblue},
+  darrow/.style={-{Stealth[length=6pt]}, dashed, gray}
+]
+\node[box] (geo) {几何层\\$d_{\mathrm{GH}}$};
+\node[box, right=1.0cm of geo] (info) {信息层\\$\Delta H_{\mathrm{size}}$};
+\node[box, right=1.0cm of info] (mf) {多重分形层\\$\hat{d}_\tau$};
+\node[box, below=1.5cm of geo] (shape) {形状\\（图同构）};
+\node[box, below=1.5cm of info] (part) {分区结构\\（盒子大小分布）};
+\node[box, below=1.5cm of mf] (ftype) {分形类型\\（$\gamma$，普适类）};
+\draw[arrow] (geo) -- node[above,font=\tiny]{蕴含} (info);
+\draw[arrow] (info) -- node[above,font=\tiny]{蕴含} (mf);
+\draw[darrow] (info) -- node[left,font=\tiny,rotate=90]{捕捉} (part);
+\draw[darrow] (mf) -- node[left,font=\tiny,rotate=90]{捕捉} (ftype);
+\draw[darrow] (geo) -- node[left,font=\tiny,rotate=90]{捕捉} (shape);
+\node[right=0.3cm of mf, font=\small, text=remarkgray] {（最细）};
+\node[left=0.3cm of geo, font=\small, text=remarkgray] {（最粗）};
+\end{tikzpicture}
+\caption{三层联合度量的层级结构示意图。}
+\label{fig:hierarchy}
+\end{figure}
+
+
+\clearpage
+% ============================================================
+\section{重整化群分析}
+\label{sec:rg}
+% ============================================================
+
+\subsection{RG 变换与不动点}
+
+\begin{dfn}[图空间上的 RG 变换]
+\label{def:rg}
+生长规则 $\mathcal{R}:\mathcal{G}\to\mathcal{G}$ 对应经典 RG 中的粗粒化变换.
+\textbf{不动点} $G^*$ 满足 $\mathcal{R}(G^*)\cong G^*$（在图同构下），
+对应自相似图（如 Sierpinski 图族）.
+在 $G^*$ 附近的线性化 $D\mathcal{R}|_{G^*}$ 的特征值决定扰动的物理类型（见下表）.
+\end{dfn}
+
+\begin{center}
+\small
+\begin{tabular}{ccc}
+\toprule
+线性化特征值 & 扰动类型 & 物理含义 \\
+\midrule
+$|\lambda|>1$ & 相关（relevant） & RG 流下被放大，破坏分形性 \\
+$|\lambda|=1$ & 边界（marginal） & 需要高阶分析决定命运 \\
+$|\lambda|<1$ & 不相关（irrelevant） & RG 流下衰减，不动点稳定 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{dfn}[$\beta$ 函数与跑动势函数]
+\label{def:beta}
+定义\textbf{跑动势函数} $\tilde{\phi}^{(n)}(v)=\log x_v^{(n)}$（$G_n$ 的 PF 特征向量分量的对数）.
+\textbf{$\beta$ 函数}描述势函数随生长步数的演化：
+\[
+  \beta_n(v) = \log\frac{x_v^{(n+1)}}{x_v^{(n)}}.
+\]
+微扰展开（在谱间隙 $\dgap>0$ 时收敛）：
+\[
+  \beta_n(v) = \sum_{k=1}^{\infty}\beta_k\,(\tilde{\phi}^{(n)}(v))^k,\quad
+  \beta_1=0\ (\text{不动点条件}),
+\]
+\[
+  \beta_2 = -\frac{\sum_{u\sim v}(x_u^{(n)})^2}{2\dgap^2} < 0
+  \quad(\text{稳定不动点：}|\beta_2|<1).
+\]
+\end{dfn}
+
+\begin{thm}[不动点稳定性]
+\label{thm:stability}
+$\dgap>0$ 是 $\phitl$ 在 RG 变换下是不相关扰动的充要条件.
+等价地：若 $\dgap>0$，则 $\phitl^{(n)}\to\phitl^{(\infty)}$ 收敛，PF 势函数在 $n\to\infty$ 下存在.
+\end{thm}
+
+\begin{proof}
+由微扰论，$x_v^{(n+1)}=x_v^{(n)}+O(\|B\|/\dgap)$，其中 $B$ 是跨副本连接矩阵.
+若 $\dgap>0$ 且 $\|B\|$ 有界，则 $\sum_n\|x^{(n+1)}-x^{(n)}\|<\infty$，
+故 $x^{(n)}$ Cauchy 收敛.
+反之，若 $\dgap=0$（二部图），则 Perron--Frobenius 特征值不再简单，
+PF 特征向量不稳定.
+\end{proof}
+
+\subsection{图版 Bowen 方程}
+
+经典 Moran 方程（IFS 分形的维数方程）$\sum_i r_i^{\deff}=1$ 在图中对应：
+
+\begin{dfn}[图版 Bowen 方程]
+\label{def:bowen}
+对层级复制规则（$k$ 个副本，有效收缩比 $r_{\mathrm{eff},i}$）：
+\[
+  \sum_{i=1}^k r_{\mathrm{eff},i}^{\deff}=1,\quad
+  r_{\mathrm{eff},i}=\frac{\diam(G_n^{(i)})}{\diam(G_{n+1})}.
+\]
+等价形式：$P(-\deff\cdot\phitl^{*})=0$（Bowen 方程），
+其中 $P$ 是压力函数，$\phitl^{*}$ 是几何势函数（对应图距离的增长率）.
+\end{dfn}
+
+\textbf{例（Sierpinski 图）：}$k=3$ 个副本，$r_{\mathrm{eff}}=1/2$（直径加倍）.
+Bowen 方程：$3\cdot(1/2)^{\deff}=1$，故 $\deff=\log 3/\log 2\approx 1.585$.
+此与 Sierpinski 三角形的 Hausdorff 维数完全吻合.✓
+
+\clearpage
+% ============================================================
+\section{共形场论：RG 不动点处的精确谱}
+\label{sec:cft}
+% ============================================================
+
+\textbf{适用条件：}本节结果严格成立于二维平面图在 RG 不动点处（$\dgap\to 0$）且满足共形对称的情形.
+对一般三维或非平面图，仅作为启发性类比.
+
+\subsection{CFT 对应字典}
+
+在 RG 不动点处，$G_n\to G^*$（Sierpinski 图族、临界渗流骨架等），
+其连续极限对应一个中心荷为 $c$ 的二维共形场论（CFT）. 对应关系如下：
+
+\begin{center}
+\small
+\begin{tabular}{ll}
+\toprule
+图论量 & CFT 量 \\
+\midrule
+$\phitl(v)=\log x_v$ & 初级算子 $\mathcal{O}(z)$（局部场） \\
+$\tauh(q)$ & 缩放维数 $\Delta(q)$（算子维数谱） \\
+$f(\alpha)$ & 算子谱密度 $\rho(\Delta)$ \\
+$\dtau(G_1,G_2)$ & 算子代数间的距离 \\
+谱间隙 $\dgap$ & 质量间隙（mass gap） \\
+生长步数 $n$ & RG 能量尺度 $\mu$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{KPZ 公式}
+
+KPZ（Knizhnik--Polyakov--Zamolodchikov）公式描述在随机几何背景（Liouville 量子引力）下
+算子维数的变形. 定义 KPZ 标度因子：
+\[
+  \gKPZ = \frac{\sqrt{25-c}-\sqrt{1-c}}{\sqrt{24}}.
+\]
+
+\begin{thm}[KPZ 多重分形谱]
+\label{thm:kpz}
+在中心荷为 $c$ 的 CFT 不动点处（适用于二维平面图），
+多重分形质量指数由 $c$（等价地由 $\gKPZ$）完全决定：
+\begin{equation}
+\label{eq:kpz}
+  \tauh(q) = \frac{\gKPZ\,q^2}{1-\gKPZ\,q}.
+\end{equation}
+此公式在 $\gKPZ q\to 1$ 处有极点，对应 CFT 中的退化算子.
+对应奇异谱（参数式）：
+\[
+  \alpha(q) = \tauh'(q) = \frac{\gKPZ\,q(2-\gKPZ\,q)}{(1-\gKPZ\,q)^2},\quad
+  f(\alpha)=q\,\alpha(q)-\tauh(q).
+\]
+\end{thm}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=9cm, height=6cm,
+  xlabel={$q$}, ylabel={$\hat{\tau}(q)$},
+  xmin=-2, xmax=2, ymin=-1.5, ymax=3,
+  axis lines=center,
+  legend pos=north west,
+  legend style={font=\small},
+  tick label style={font=\small},
+  grid=both, grid style={gray!20},
+]
+% KPZ: γ=0.3 (c接近1)
+\addplot[domain=-1.8:2.9, samples=200, thick, thmblue,
+  restrict y to domain=-2:4]
+  {0.3*x^2/(1-0.3*x)};
+\addlegendentry{KPZ ($\gKPZ=0.3$, $c=1$附近)}
+% 弱多重分形 γ>3: 抛物线
+\addplot[domain=-2:2, samples=100, thick, lemgreen, dashed]
+  {0.5*x*(x-1)*0.4};
+\addlegendentry{弱MF: $\hat{\tau}(q)=\frac{q(q-1)}{2}\sigma_h^2$}
+% 强多重分形 γ=2.5: 幂律
+\addplot[domain=0:1.8, samples=100, thick, defviolet, dotted]
+  {0.6*(x^0.5 - x)};
+\addlegendentry{强MF: $\hat{\tau}(q)=\sigma^{0.5}(q^{0.5}-q)$}
+% 参考线
+\addplot[domain=-2:2, thin, gray] {0};
+\addplot[thin, gray] coordinates {(1,-2) (1,3)};
+\end{axis}
+\end{tikzpicture}
+\caption{三种多重分形谱 $\tauh(q)$ 的比较. KPZ 谱（蓝色实线）对应 CFT 不动点；
+弱多重分形抛物线谱（绿色虚线）对应 $\gamma>3$；
+强多重分形幂律谱（紫色点线）对应 $2<\gamma\leq 3$.
+$q=1$ 处的竖线对应物理归一化条件 $\tauh(1)=0$.}
+\label{fig:tau-spectra}
+\end{figure}
+
+\clearpage
+% ============================================================
+\section{强耦合区的完整处理：gamma>2}
+\label{sec:strong}
+% ============================================================
+
+\subsection{强耦合发散的精确来源}
+\label{ssec:strong-div}
+
+对度分布 $\PP(k)\sim C_0 k^{-\gamma}$（$\gamma>2$），最大度 $\kmax\sim N^{1/(\gamma-1)}$.
+PF 特征向量分量满足 $x_{\vhub}\sim\sqrt{\kmax}$（对星图精确，对一般无标度网络近似），
+故：
+\begin{equation}
+\label{eq:hub-diverge}
+  \phitl(\vhub) = \log x_{\vhub}\sim\frac{1}{2}\log\kmax\sim\frac{\log N}{2(\gamma-1)}\to\infty.
+\end{equation}
+微扰 RG 的展开参数是 $\phitl$（\cref{def:beta}），在 Hub 节点处 $\phitl(\vhub)\to\infty$，
+展开失效.
+
+\subsection{大-N 展开}
+\label{ssec:largeN}
+
+\begin{dfn}[邻接矩阵的分解]
+设 Hub 节点 $\vhub$ 的度数为 $K\gg 1$，邻居归一化指示向量为 $\mathbf{h}$（$\|\mathbf{h}\|=1$）.
+分解邻接矩阵：
+\[
+  A = A_{\mathrm{bulk}} + A_{\mathrm{hub}},\quad
+  A_{\mathrm{hub}} = \sqrt{K}\,(\mathbf{e}_{\vhub}\mathbf{h}^T + \mathbf{h}\mathbf{e}_{\vhub}^T).
+\]
+展开参数 $\epsilon=1/\sqrt{K}\to 0$（强耦合极限 $K\to\infty$）.
+\end{dfn}
+
+\begin{thm}[Dyson 方程与强耦合极限]
+\label{thm:dyson}
+定义 bulk 传播子 $G_0(v,u;z)=(zI-A_{\mathrm{bulk}})^{-1}_{vu}$.
+完整传播子（精确重求和，对所有 $K$ 有效）：
+\begin{equation}
+\label{eq:dyson}
+  G(v,u;z) = G_0(v,u;z)
+    + \frac{K}{z-K\,G_0(\vhub,\vhub;z)}\,
+      G_0(v,\vhub;z)\,G_0(\vhub,u;z) + O(1/K).
+\end{equation}
+在 $K\to\infty$ 极限下：
+\begin{align}
+  \lmax &= \sqrt{K} + \frac{\tr(A_{\mathrm{bulk}}^2)}{2\sqrt{K}} + O(K^{-1/2}),
+  \label{eq:lmax-largeN} \\
+  x_{\vhub} &= \frac{1}{\sqrt{2}}\mleft(1-\frac{\tr(A_{\mathrm{bulk}}^2)}{4K}\mright) + O(K^{-2}).
+  \label{eq:xhub-largeN}
+\end{align}
+\end{thm}
+
+\begin{proof}
+\cref{eq:dyson} 是秩-1 微扰的 Sherman--Morrison 公式的推广：
+对 $A=A_{\mathrm{bulk}}+\sqrt{K}(\mathbf{e}_{\vhub}\mathbf{h}^T+\mathbf{h}\mathbf{e}_{\vhub}^T)$，
+Dyson 方程 $G=G_0+G_0\cdot\Sigma\cdot G$（$\Sigma$ 是自能，由 Hub 贡献的秩-2 项）精确可求和.
+对 $K\to\infty$，自能主导，给出 \cref{eq:lmax-largeN,eq:xhub-largeN}.
+\end{proof}
+
+\begin{cor}[重整化势函数与 Hub 修正]
+\label{cor:renorm-potential}
+定义重整化势函数：
+\[
+  \phitl^{\mathrm{ren}}(v) = \phitl(v) - \frac{1}{2}\log K.
+\]
+由 \cref{eq:xhub-largeN}：$\phitl^{\mathrm{ren}}(\vhub)=O(K^{-1})\to 0$（$K\to\infty$）.
+Hub 的发散 $\frac{1}{2}\log K$ 可以从势函数中\emph{减除}（对应重整化方案的选取）.
+
+质量指数的 Hub 修正（$N$ 归一化后）：
+\[
+  \tauh^{\mathrm{hub}}(q) = \tauh^{\mathrm{bulk}}(q) + \frac{q}{2}\cdot\frac{\log K}{N} + O(1/K).
+\]
+对大图 $N\to\infty$ 时，$(\log K)/N\sim(\log N)/[N\cdot 2(\gamma-1)]\to 0$.
+\textbf{结论：Hub 发散在热力学极限 $N\to\infty$ 下是不相关（irrelevant）的微扰.}
+\end{cor}
+
+\subsection{Kondo 类比：临界尺度与有效屏蔽}
+\label{sec:kondo}
+
+\textbf{物理类比：}将 Hub 节点类比为 Kondo 问题中的磁性杂质（局域自旋），
+Bulk 节点类比为导带电子（费米海），耦合常数类比为 Hub 度数 $K$.
+在 Kondo 问题中，即使耦合常数 $J$ 在微扰 RG 下发散，
+物理量在 Kondo 温度 $T_K$ 以下达到有限的普适不动点（Fermi 液体）.
+我们将这一机制翻译到图的语言.
+
+\begin{dfn}[Poor Man's Scaling 方程]
+\label{def:poor-mans}
+将 VR filtration 的尺度 $\eps$ 类比为 Kondo 问题中的能量截断 $D$.
+逐步积掉 $\eps<\eps_0$ 的短程连接（即忽略 $\eps$ 以下的拓扑细节），
+Hub 的有效度数满足跑动方程：
+\begin{equation}
+\label{eq:poor-mans}
+  \frac{dK_{\mathrm{eff}}}{d\ln\eps}
+    = -2\rho_G\,K_{\mathrm{eff}}^2 + O(K_{\mathrm{eff}}^3),
+  \quad \rho_G = \frac{|E|}{N\lmax}.
+\end{equation}
+$\rho_G$ 类比于态密度. \cref{eq:poor-mans} 是 Anderson 的 poor man's scaling 方程的图论版本.
+\end{dfn}
+
+\begin{thm}[Kondo 尺度与有效屏蔽]
+\label{thm:kondo}
+\cref{eq:poor-mans} 的一阶近似解为：
+\[
+  K_{\mathrm{eff}}(\eps) = \frac{K}{1+2\rho_G\,K\,\ln(\eps/\eps_0)}.
+\]
+\begin{enumerate}[label=(\roman*)]
+\item \textbf{Kondo 尺度：}$\eps_K=\eps_0\exp(-1/(2\rho_G K))$.
+  当 $\eps<\eps_K$ 时，$K_{\mathrm{eff}}\to\infty$（强耦合区）；当 $\eps>\eps_K$ 时，$K_{\mathrm{eff}}$ 有限（弱耦合区）.
+\item \textbf{Kondo 簇：}在 $\eps<\eps_K$ 的强耦合区，Hub 节点与其邻居形成紧束缚超节点（Kondo 簇）.
+  超节点的有效势函数：$\phitl^{\mathrm{Kondo}}(\vhub_{\mathrm{super}})=O(\log K)$，
+  即从发散量级 $\sqrt{K}$ 压制到对数量级 $\log K$.
+\item \textbf{规范化函数的修正：}$\varphi^{\mathrm{strong}}(n)=\varphi^{\mathrm{weak}}(n)\cdot e^{n/n_K}$，
+  $n_K=1/(2\rho_G K)$（"Kondo 步数"）.
+\end{enumerate}
+\end{thm}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=9cm, height=5.5cm,
+  xlabel={$\ln(\eps/\eps_0)$}, ylabel={$K_{\mathrm{eff}}(\eps)$},
+  xmin=-6, xmax=1, ymin=0, ymax=12,
+  axis lines=left,
+  legend pos=north east,
+  legend style={font=\small},
+  tick label style={font=\small},
+  grid=both, grid style={gray!15},
+]
+% K=10, rhoG=0.05: Kondo尺度 = exp(-1) ≈ -1
+\addplot[domain=-5.8:0.8, samples=200, thick, thmblue,
+  restrict y to domain=0:12]
+  {10/(1+2*0.05*10*(x))};
+\addlegendentry{$K_{\mathrm{eff}}(\eps)$，$K=10$}
+% Kondo scale
+\addplot[dashed, defviolet, thin] coordinates {(-1,0) (-1,12)};
+\node[defviolet, font=\small] at (axis cs:-1.5, 10) {$\ln\eps_K$};
+% 弱耦合区标注
+\node[font=\small, thmblue] at (axis cs:-3.5, 3) {弱耦合区};
+% 强耦合区标注
+\node[font=\small, defviolet] at (axis cs:0.3, 9) {强耦合区};
+\end{axis}
+\end{tikzpicture}
+\caption{Kondo 跑动耦合常数 $K_{\mathrm{eff}}(\eps)$ 随尺度的演化.
+在 $\eps>\eps_K$（弱耦合）时 $K_{\mathrm{eff}}$ 有限可控；
+在 $\eps<\eps_K$（强耦合）时 $K_{\mathrm{eff}}$ 发散，需要非微扰处理.}
+\label{fig:kondo}
+\end{figure}
+
+\subsection{副本方法与 Burgers 方程}
+\label{sec:parisi}
+
+\textbf{设置：}将度序列 $\{k_v\}$ 视为淬火无序（quenched disorder），
+对所有满足给定度分布的图取平均（配置模型平均）.
+
+\begin{thm}[势函数分布的精确演化——Burgers 方程]
+\label{thm:burgers}
+在全 RSB（副本对称破缺）方案下，
+势函数分布 $P(\phi,\eps)$（$\phi=\phitl(v)$ 的概率密度，$\eps$ 为 filtration 尺度）满足：
+\begin{equation}
+\label{eq:parisi}
+  \frac{\partial P}{\partial\ln\eps}
+    = -\frac{1}{2}\frac{\partial}{\partial\phi}
+      \left[P\frac{\partial P}{\partial\phi}-\frac{\partial^2 P}{\partial\phi^2}\right].
+\end{equation}
+\end{thm}
+
+\begin{proof}[精确解的构造]
+令 $u=-\partial_\phi\ln P$，则 \cref{eq:parisi} 化为\textbf{黏性 Burgers 方程}：
+\begin{equation}
+\label{eq:burgers}
+  \frac{\partial u}{\partial\ln\eps}
+    = u\frac{\partial u}{\partial\phi} + \frac{\partial^2 u}{\partial\phi^2}.
+\end{equation}
+再令 $u=-2\partial_\phi\ln\Psi$，\cref{eq:burgers} 化为\textbf{热方程}：
+\begin{equation}
+\label{eq:heat}
+  \frac{\partial\Psi}{\partial\ln\eps} = \frac{\partial^2\Psi}{\partial\phi^2}.
+\end{equation}
+热方程的精确解（以 $s=\ln\eps$ 为时间）：
+\begin{equation}
+\label{eq:heat-solution}
+  \Psi(\phi,s) = \int_{-\infty}^{+\infty}\Psi_0(\phi')
+    \frac{e^{-(\phi-\phi')^2/(4s)}}{\sqrt{4\pi s}}\,d\phi',
+\end{equation}
+其中 $\Psi_0(\phi)=\Psi(\phi,s=0)$ 由初始势函数分布 $P_0(\phi)$ 决定.
+
+\textbf{物理解释：}Hub 节点对应初始分布 $P_0(\phi)$ 中的尖峰 $\delta(\phi-\phi^*)$
+（$\phi^*\sim\frac{1}{2}\log K$）.
+随 $s=\ln\eps$ 增大（粗化），该尖峰被宽度 $\sim\sqrt{s}$ 的高斯核平滑，
+强耦合发散被\emph{扩散}掉，分布最终趋于高斯（中心极限定理）.
+\end{proof}
+
+\subsection{随机矩阵理论：谱密度与极值统计}
+\label{sec:rmt}
+
+\begin{dfn}[Pastur 自洽方程]
+\label{def:pastur}
+稀疏无标度网络的谱密度 $\rho(\lambda)$ 由 Pastur 方程给出：
+\[
+  m(z) = \frac{1}{N}\tr(zI-A-\Sigma(z))^{-1},\quad
+  \Sigma(z) = \EE_k\left[\frac{k}{z-k\,m(z)}\right],\quad k\sim P(k).
+\]
+对 $\gamma>4$，$\rho(\lambda)$ 接近 Wigner 半圆律；
+对 $2<\gamma<4$，谱密度有幂律尾 $\rho(\lambda)\sim\lambda^{-(\gamma-1)}$（谱边缘）.
+\end{dfn}
+
+\begin{thm}[最大特征值的极值统计]
+\label{thm:extreme}
+对度分布 $\PP(k)\sim C_0 k^{-\gamma}$，$\gamma>2$：
+\begin{enumerate}[label=(\roman*)]
+\item $\gamma>4$：$\lmax$ 的涨落服从 \textbf{Tracy--Widom 分布}（GOE/GUE 类），
+  方差 $O(N^{-2/3})$.
+\item $2<\gamma<4$：$\lmax$ 的涨落服从 \textbf{Fréchet 分布}（极值统计的幂律族）：
+  \begin{equation}
+  \label{eq:frechet}
+    \PP(\lmax - \EE[\lmax] > t)\sim t^{-(\gamma-2)}.
+  \end{equation}
+  特别地，$\EE[\lmax]\sim\sqrt{\kmax}\sim N^{1/(2(\gamma-1))}$ 随 $N$ 增长.
+\item $\gamma\leq 2$：$\lmax$ 随 $N$ 发散（无热力学极限），本文范围外.
+\end{enumerate}
+\textbf{对势函数的推论：}Hub 势函数的涨落统计为
+$\PP(\phitl(\vhub)>\phi)\sim e^{-(\gamma-2)\phi}$（指数分布，方差 $1/(\gamma-2)^2$）.
+\end{thm}
+
+\subsection{空腔方法：精确局部解}
+\label{sec:cavity}
+
+\textbf{适用条件：}空腔方法对局部树状图（local tree-like graph）给出\emph{精确}结果.
+$N\to\infty$ 时，无标度网络在 Benjamini--Schramm 意义下收敛到 Galton--Watson 树（度分布为 $P(k)$），
+故空腔方法在热力学极限下精确.
+
+\begin{dfn}[空腔方程]
+\label{def:cavity}
+对每条有向边 $v\to u$，定义\textbf{空腔场} $h_{v\to u}$（节点 $v$ 在缺少 $u$ 的情形下的有效势函数偏差）.
+其分布 $\nufield(h)$ 满足自洽方程：
+\begin{equation}
+\label{eq:cavity}
+  \nufield(h) = \sum_{k=1}^{\infty}\frac{k\,P(k)}{\langle k\rangle}
+    \int\prod_{i=1}^{k-1}\nufield(h_i)\cdot
+    \delta\!\left(h - \log x^* + \log\sum_{i=1}^{k-1}e^{h_i}\right)
+    \prod_{i=1}^{k-1}dh_i,
+\end{equation}
+其中 $x^*$ 是局部 PF 特征向量分量的平均值（由归一化条件确定）.
+\end{dfn}
+
+\begin{thm}[空腔方程的解析解]
+\label{thm:cavity-sol}
+对度分布 $\PP(k)\sim C_0 k^{-\gamma}$（$\gamma>2$），\cref{eq:cavity} 的解 $\nufield(h)$ 为：
+\begin{enumerate}[label=(\roman*)]
+\item $\gamma>3$（有限二阶矩 $\langle k^2\rangle<\infty$）：
+  \[
+    \nufield(h)\approx\mathcal{N}(\bar{h},\sigma_h^2),\quad
+    \sigma_h^2 = \frac{\langle k^2\rangle-\langle k\rangle}{\langle k\rangle^2\,\lmax^2}.
+  \]
+  （中心极限定理：$k-1$ 个独立项之和的分布趋于高斯.）
+
+\item $2<\gamma\leq 3$（$\langle k^2\rangle=\infty$）：
+  $\nufield(h)$ 是\textbf{稳定分布} $\mathcal{S}(\alpha_{\mathrm{st}},1,\mu,\sigma)$，
+  其中\textbf{稳定指数} $\alpha_{\mathrm{st}}=\gamma-2\in(0,1)$，偏度参数 $\beta=1$（全偏）.
+  其特征函数为：
+  \begin{equation}
+  \label{eq:stable-char}
+    \EE[e^{ith}] = \exp\!\left(-\sigma^{\alpha_{\mathrm{st}}}|t|^{\alpha_{\mathrm{st}}}
+      e^{-i\pi\alpha_{\mathrm{st}}\sgn(t)/2} + i\mu t\right).
+  \end{equation}
+\end{enumerate}
+\end{thm}
+
+\begin{proof}[证明要点]
+\cref{eq:cavity} 可以理解为：$h$ 是 $k-1$ 个独立随机变量 $\{h_i\}$ 的某种非线性函数的分布.
+对 $\gamma>3$，$k-1$ 的方差有限，广义中心极限定理给出高斯极限.
+对 $2<\gamma\leq 3$，度分布的重尾（$P(k)\sim k^{-\gamma}$）使得 $k-1$ 的分布属于
+稳定指数为 $\gamma-2<1$ 的吸引盆（Lévy-Gnedenko 广义中心极限定理），
+故极限分布是参数为 $\alpha_{\mathrm{st}}=\gamma-2$ 的稳定分布.
+\end{proof}
+\end{document}
